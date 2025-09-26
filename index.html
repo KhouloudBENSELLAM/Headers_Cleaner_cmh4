@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Email Header Cleaner – Advanced</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .glass { backdrop-filter: blur(20px); background: rgba(255,255,255,0.7); }
+    .dark .glass { background: rgba(30,41,59,0.7); }
+    .progress-bar { width: 0%; height: 4px; background: linear-gradient(90deg,#3b82f6,#10b981); transition: width .4s ease; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-100 to-green-50 dark:from-slate-900 dark:to-gray-800 min-h-screen text-gray-800 dark:text-gray-200">
+
+  <div class="max-w-5xl mx-auto p-6 space-y-10">
+    
+    <header class="text-center space-y-3">
+      <h1 class="text-5xl font-extrabold bg-gradient-to-r from-blue-500 to-green-400 bg-clip-text text-transparent">
+        Headers Cleaner
+      </h1>
+      <p class="text-lg text-gray-600 dark:text-gray-400">Clean & Modify Email Headers with extra power</p>
+    </header>
+
+    
+    <div class="flex flex-wrap items-center justify-between gap-4 glass rounded-xl p-4 shadow-lg">
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" class="px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition">
+          <i class="fas fa-adjust"></i> Theme
+        </button>
+        <button id="downloadBtn" class="px-4 py-2 rounded-lg bg-green-500 text-white hover:bg-green-600 transition">
+          <i class="fas fa-download"></i> Download .txt
+        </button>
+      </div>
+      <div class="text-sm text-gray-500 dark:text-gray-400">Processed Headers Export</div>
+    </div>
+
+    
+    <div class="grid md:grid-cols-2 gap-8">
+      <div class="glass p-6 rounded-xl shadow-lg space-y-4">
+        <h2 class="text-2xl font-semibold"><i class="fas fa-envelope-open-text mr-2 text-blue-500"></i>Input Headers</h2>
+        <textarea id="inputText" class="w-full h-64 p-4 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+Received: by 2002:a05:7108:9f44:b0:47f:6a52:d6e0 with SMTP id mk4csp1785844gdb;
+        Tue, 2 Sep 2025 03:53:23 -0700 (PDT)
+Received: from smtp14-am3-sp1.mta.salesforce.com (smtp14-am3-sp1.mta.salesforce.com. [160.8.26.237])
+        by mx.google.com with ESMTPS id ...;
+        Tue, 02 Sep 2025 03:53:23 -0700 (PDT)
+From: "[PL]-No-Reply" <no-reply@[RP]>
+To: [TO]
+Date: [DATE]
+Message-ID: <bgkj9d[EID]C4SWO3mgQMBU0hiA.gcFT05d2GMCLg0Cp7VqnkXw[EID]@sfdc.net>
+Subject: Moje zamówienie / Anulacja
+MIME-Version: 1.0
+        </textarea>
+      </div>
+
+      <div class="glass p-6 rounded-xl shadow-lg space-y-5">
+        <h2 class="text-2xl font-semibold"><i class="fas fa-sliders-h mr-2 text-green-500"></i>Options</h2>
+        <div>
+          <label class="block text-sm mb-1">Domain Replacement</label>
+          <input id="domainReplace" class="w-full p-2 rounded-lg border dark:border-gray-600 bg-white dark:bg-gray-800" placeholder="example.com" />
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Message-ID Tag</label>
+          <input id="msgTag" value="[EID]" class="w-full p-2 rounded-lg border dark:border-gray-600 bg-white dark:bg-gray-800" />
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Remove custom keyword (optional)</label>
+          <input id="customRemove" placeholder="e.g. X-Google-Smtp-Source" class="w-full p-2 rounded-lg border dark:border-gray-600 bg-white dark:bg-gray-800" />
+        </div>
+        <div class="flex gap-3 mt-4">
+          <label class="flex items-center gap-2"><input type="checkbox" id="keepReceived" checked> Keep Received</label>
+          <label class="flex items-center gap-2"><input type="checkbox" id="keepReplyTo" checked> Keep Reply-To</label>
+        </div>
+        <button id="processBtn" class="mt-6 w-full py-3 rounded-lg bg-gradient-to-r from-blue-500 to-green-400 text-white font-semibold hover:opacity-90 transition">
+          <i class="fas fa-magic mr-2"></i> Process Headers
+        </button>
+        <div class="progress-bar mt-4 rounded" id="progress"></div>
+      </div>
+    </div>
+
+    
+    <div class="glass p-6 rounded-xl shadow-lg space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-2xl font-semibold"><i class="fas fa-code mr-2 text-indigo-500"></i>Processed Output</h2>
+        <button id="copyBtn" class="px-4 py-2 rounded-lg bg-gray-300 dark:bg-gray-700 hover:bg-gray-400 dark:hover:bg-gray-600">
+          <i class="fas fa-copy"></i> Copy
+        </button>
+      </div>
+      <textarea id="outputText" readonly class="w-full h-56 p-4 rounded-xl border dark:border-gray-600 bg-gray-50 dark:bg-gray-800"></textarea>
+    </div>
+
+    <footer class="text-center text-sm text-gray-500 dark:text-gray-400">
+      © 2025 Headers Cleaner – Realised by Khouloud Ben Sellam
+    </footer>
+  </div>
+
+<script>
+  const themeBtn = document.getElementById('themeToggle');
+  themeBtn.onclick = () => document.documentElement.classList.toggle('dark');
+
+  
+  function cleanHeaders(text, domain, tag, customRemove, keepReceived, keepReplyTo) {
+    let out = text || '';
+
+    if (domain && domain.trim()) {
+      out = out.replace(/^From:\s*(.*?)<(.*?)@(.*?)>/gim, (_, name, user) => `From: ${name.trim()}<${user}@${domain.trim()}>`);
+      out = out.replace(/^From:\s*([^@<\s]+)@([^\s>]+)/gim, (_, user) => `From: ${user}@${domain.trim()}`);
+    }
+
+    if (tag && tag.trim()) {
+      out = out.replace(/^Message-ID:\s*<([^@<>]+)@([^>]+)>/gim, (_, left, right) => `Message-ID: <${left}${tag}@${right}>`);
+    }
+
+    out = out.replace(/^Date:.*$/gim, 'Date: [DATE]').replace(/^To:.*$/gim, 'To: [TO]');
+
+    const removeList = ['arc-', 'delivered-to', 'dkim', 'authentication-results', 'return-path', 'x-received', 'x-google-smtp-source'];
+    if (customRemove && customRemove.trim()) removeList.push(customRemove.trim().toLowerCase());
+
+    const lines = out.split(/\r?\n/);
+    const keep = [];
+    let skipContinuation = false; 
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const lower = line.toLowerCase();
+
+      if (skipContinuation) {
+        if (/^[ \t]/.test(line)) {
+          continue; 
+        } else {
+          skipContinuation = false; 
+        }
+      }
+
+      if (lower.startsWith('received:')) {
+        if (keepReceived) {
+          keep.push(line);
+        } else {
+          skipContinuation = true;
+        }
+        continue;
+      }
+
+      if (lower.startsWith('reply-to:')) {
+        if (keepReplyTo) {
+          keep.push(line);
+        } else {
+          skipContinuation = true;
+        }
+        continue;
+      }
+
+      if (removeList.some(h => lower.startsWith(h))) {
+        skipContinuation = true;
+        continue;
+      }
+
+      keep.push(line);
+    }
+
+    return keep.join('\n');
+  }
+
+  document.getElementById('processBtn').onclick = () => {
+    const input = document.getElementById('inputText').value;
+    const domain = document.getElementById('domainReplace').value;
+    const tag = document.getElementById('msgTag').value;
+    const custom = document.getElementById('customRemove').value;
+    const keepR = document.getElementById('keepReceived').checked;
+    const keepReply = document.getElementById('keepReplyTo').checked;
+    const progress = document.getElementById('progress');
+
+    progress.style.width = '20%';
+    setTimeout(() => progress.style.width = '70%', 100);
+
+    setTimeout(() => {
+      document.getElementById('outputText').value = cleanHeaders(input, domain, tag, custom, keepR, keepReply);
+      progress.style.width = '100%';
+      setTimeout(() => progress.style.width = '0%', 900);
+    }, 350);
+  };
+
+  document.getElementById('copyBtn').onclick = () => {
+    const out = document.getElementById('outputText');
+    out.select();
+    document.execCommand('copy');
+    alert('Copied to clipboard!');
+  };
+
+  document.getElementById('downloadBtn').onclick = () => {
+    const blob = new Blob([document.getElementById('outputText').value], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cleaned-headers.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+</script>
+</body>
+</html>
